@@ -314,6 +314,69 @@
       border-top: 1px solid var(--line);
     }
 
+    .highlight-preview {
+      min-height: 120px;
+      max-height: 300px;
+      overflow: auto;
+      padding: 12px;
+      white-space: pre-wrap;
+      line-height: 1.75;
+      font-size: 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .risk-mark {
+      display: inline;
+      padding: 1px 3px;
+      border-radius: 4px;
+      color: #fff;
+      font-weight: 750;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .risk-mark.critical,
+    .risk-mark.high {
+      background: var(--red);
+    }
+
+    .risk-mark.medium {
+      background: var(--amber);
+    }
+
+    .risk-mark.low {
+      background: var(--blue);
+    }
+
+    .revision-plan {
+      display: grid;
+      gap: 10px;
+      white-space: normal;
+    }
+
+    .revision-plan p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .plan-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .draft-text {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+
     .empty {
       padding: 18px 12px;
       color: var(--muted);
@@ -422,14 +485,21 @@
         </div>
 
         <div class="chips" id="categoryChips"></div>
+        <div class="panel-head">
+          <h2 class="panel-title">原文标红预览</h2>
+        </div>
+        <div class="highlight-preview" id="highlightPreview">贴入文案后，这里会把命中的风险词直接标红。</div>
+        <div class="panel-head">
+          <h2 class="panel-title">风险明细</h2>
+        </div>
         <div class="results" id="results">
           <div class="empty">贴入文案后点“检查”。没有命中不等于一定安全，图片、评论区、账号历史也会影响分发。</div>
         </div>
 
         <div class="panel-head">
-          <h2 class="panel-title">低风险改写稿</h2>
+          <h2 class="panel-title">修改后方案</h2>
         </div>
-        <div class="draft" id="draft">检查后这里会生成更稳的版本。</div>
+        <div class="draft" id="draft">检查后这里会生成修改思路和更稳的参考版本。</div>
       </aside>
     </section>
 
@@ -538,6 +608,7 @@
     const input = document.getElementById("input");
     const customWords = document.getElementById("customWords");
     const results = document.getElementById("results");
+    const highlightPreview = document.getElementById("highlightPreview");
     const draft = document.getElementById("draft");
     const riskLevel = document.getElementById("riskLevel");
     const countAll = document.getElementById("countAll");
@@ -654,10 +725,13 @@
 
       if (!text.trim()) {
         results.innerHTML = '<div class="empty">贴入文案后点“检查”。没有命中不等于一定安全，图片、评论区、账号历史也会影响分发。</div>';
+        highlightPreview.textContent = "贴入文案后，这里会把命中的风险词直接标红。";
         latestDraft = "";
-        draft.textContent = "检查后这里会生成更稳的版本。";
+        draft.textContent = "检查后这里会生成修改思路和更稳的参考版本。";
         return;
       }
+
+      highlightPreview.innerHTML = findings.length ? highlightText(text, findings) : escapeHtml(text);
 
       if (!findings.length) {
         results.innerHTML = '<div class="empty">暂未命中词库。再人工看一遍：有没有承诺结果、恐吓焦虑、私域引流、收费占卜、医疗/发财暗示。</div>';
@@ -677,7 +751,86 @@
       }
 
       latestDraft = rewrite(text);
-      draft.textContent = latestDraft;
+      draft.innerHTML = buildRevisionPlan(text, latestDraft, findings);
+    }
+
+    function highlightText(text, findings) {
+      const ranges = findings
+        .map(f => ({
+          start: f.index,
+          end: f.index + f.phrase.length,
+          severity: f.severity,
+          category: f.category,
+          suggestion: f.suggestion
+        }))
+        .filter(r => Number.isFinite(r.start) && r.start >= 0 && r.end > r.start)
+        .sort((a, b) => a.start - b.start || b.end - a.end);
+
+      const accepted = [];
+      let coveredUntil = 0;
+      for (const range of ranges) {
+        if (range.start < coveredUntil) continue;
+        accepted.push(range);
+        coveredUntil = range.end;
+      }
+
+      let html = "";
+      let cursor = 0;
+      for (const range of accepted) {
+        html += escapeHtml(text.slice(cursor, range.start));
+        const title = `${range.category}：${range.suggestion}`;
+        html += `<mark class="risk-mark ${range.severity}" title="${escapeHtml(title)}">${escapeHtml(text.slice(range.start, range.end))}</mark>`;
+        cursor = range.end;
+      }
+      html += escapeHtml(text.slice(cursor));
+      return html || escapeHtml(text);
+    }
+
+    function buildRevisionPlan(original, revised, findings) {
+      if (!findings.length) {
+        return `
+          <div class="revision-plan">
+            <p>暂未命中词库。建议再人工检查是否存在夸大承诺、私域引流、医疗功效、财富承诺、恐吓焦虑或诱导互动。</p>
+            <div class="draft-text">${escapeHtml(revised)}</div>
+          </div>
+        `;
+      }
+
+      const topFindings = findings
+        .filter(f => f.severity === "critical" || f.severity === "high")
+        .slice(0, 6)
+        .map(f => `<li>把“${escapeHtml(f.phrase)}”改为：${escapeHtml(f.suggestion)}</li>`);
+      const planItems = buildPlanItems(findings).map(item => `<li>${escapeHtml(item)}</li>`);
+      const mustFix = topFindings.length ? topFindings.join("") : "<li>优先处理标红词，再检查标题、封面字、口播字幕是否也有同类表达。</li>";
+
+      return `
+        <div class="revision-plan">
+          <p><strong>修改思路：</strong>先删掉或弱化红色高风险词，再把确定性结果改成参考性表达，避免站外导流和结果承诺。</p>
+          <ul class="plan-list">${mustFix}${planItems.join("")}</ul>
+          <p><strong>建议版本：</strong></p>
+          <div class="draft-text">${escapeHtml(revised)}</div>
+        </div>
+      `;
+    }
+
+    function buildPlanItems(findings) {
+      const categories = [...new Set(findings.map(f => f.category))];
+      const adviceMap = {
+        "绝对承诺": "把“必定、百分百、包准、全网最准”等词改成“可能、倾向、个人观察、仅供参考”。",
+        "私域引流": "删除加微信、二维码、私信下单、进群等站外导流表达，改成平台内公开互动。",
+        "诱导互动": "不要用点赞、转发、关注换好运或换结果，改成自然提问或普通祝福。",
+        "健康功效": "避免治疗、治愈、改善疾病等医疗承诺，必要时补充“不替代专业帮助”。",
+        "财富承诺": "避免暴富、中奖、稳赚、财运爆棚等承诺，改成规划、复盘、机会观察。",
+        "关系控制": "删除控制关系、锁心、复合术等表达，改成沟通复盘、边界感、关系观察。",
+        "玄学服务": "把改命、转运、法事、符咒等功效化表达改成文化科普、娱乐参考或自我复盘。",
+        "恐吓焦虑": "删除不看会出事、灾祸、小人害你等恐吓式钩子，改成温和提醒。",
+        "群体刻板": "避免用星座、性别、身份直接判断人品，改成具体行为或相处模式。",
+        "自定义词": "自定义词来自你的账号经验，建议优先替换或删除。"
+      };
+      return categories
+        .map(category => adviceMap[category])
+        .filter(Boolean)
+        .slice(0, 5);
     }
 
     function rewrite(text) {
