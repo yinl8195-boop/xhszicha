@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f4ec">
+  <title>玄学文案自查</title>
+  <style>
+    :root {
+      --ink: #1f2528;
+      --muted: #667075;
+      --line: #d9d6ce;
+      --paper: #fbfaf6;
+      --panel: #ffffff;
+      --soft: #f1eee7;
+      --amber: #b86b00;
+      --red: #b42318;
+      --blue: #245fa8;
+      --green: #28715d;
+      --violet: #7650a4;
+      --shadow: 0 14px 36px rgba(31, 37, 40, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(248,244,236,.88), rgba(250,250,248,.95)),
+        url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAPklEQVR4nGNkYGD4z0AEYBxVSFUBH8YwGoZhDAwM/7GxsTjU5xkYGBj+I6vCwMDA8J+BgYHhP5o6DAAAjDsK6ixkm0kAAAAASUVORK5CYII=");
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, textarea, select, input { font: inherit; letter-spacing: 0; }
+
+    .app {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      padding: 18px 14px 32px;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+      padding: 8px 2px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #e53935, #245fa8 56%, #28715d);
+      box-shadow: var(--shadow);
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 50%;
+      border-left-color: transparent;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.18;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #f7f5ef;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-auto-flow: column;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button,
+    .icon-btn,
+    .primary,
+    .secondary {
+      border: 0;
+      border-radius: 6px;
+      min-height: 34px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .segmented button {
+      padding: 6px 10px;
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: #0f3f6f;
+      box-shadow: 0 2px 8px rgba(31,37,40,.08);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .icon-btn, .secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 10px;
+      background: #f5f2eb;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 13px;
+      background: #1f2528;
+      color: #fff;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 310px;
+      resize: vertical;
+      border: 0;
+      padding: 14px;
+      outline: 0;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .custom-area {
+      width: 100%;
+      min-height: 78px;
+      border-top: 1px solid var(--line);
+      background: #fcfbf8;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .stat {
+      min-height: 70px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px;
+      background: #fcfbf8;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      line-height: 1.25;
+    }
+
+    .risk-low { color: var(--green); }
+    .risk-medium { color: var(--amber); }
+    .risk-high { color: var(--red); }
+    .risk-critical { color: var(--red); }
+
+    .results {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .finding {
+      border: 1px solid var(--line);
+      border-left-width: 5px;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fffdf8;
+    }
+
+    .finding.critical,
+    .finding.high { border-left-color: var(--red); }
+    .finding.medium { border-left-color: var(--amber); }
+    .finding.low { border-left-color: var(--blue); }
+
+    .finding-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #f2f1ec;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .phrase {
+      font-weight: 720;
+      overflow-wrap: anywhere;
+    }
+
+    .finding p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .draft {
+      min-height: 170px;
+      padding: 12px;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      font-size: 14px;
+      background: #fcfbf8;
+      border-top: 1px solid var(--line);
+    }
+
+    .empty {
+      padding: 18px 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 0 12px 12px;
+      background: #fff;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      padding: 5px 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 12px 10px 24px; }
+      h1 { font-size: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .panel-head { align-items: stretch; flex-direction: column; }
+      .controls { width: 100%; }
+      .segmented { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .segmented button { padding: 8px 4px; }
+      .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+      .primary { grid-column: 1 / -1; }
+      textarea { min-height: 280px; font-size: 16px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>玄学文案自查</h1>
+          <p class="sub">小红书 / TikTok 发布前检查：星座、塔罗、命理、情感疗愈、转运类表达。</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">待发布文案</h2>
+          <div class="controls">
+            <div class="segmented" aria-label="平台">
+              <button type="button" data-platform="both" class="active">双平台</button>
+              <button type="button" data-platform="xhs">小红书</button>
+              <button type="button" data-platform="tiktok">TikTok</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button class="primary" id="scanBtn" type="button" title="检查风险">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="m9 12 2 2 4-5"/></svg>
+            检查
+          </button>
+          <button class="secondary" id="copyDraftBtn" type="button" title="复制改写稿">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制改写
+          </button>
+          <button class="icon-btn" id="sampleBtn" type="button" title="填入示例">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            示例
+          </button>
+          <button class="icon-btn" id="clearBtn" type="button" title="清空">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            清空
+          </button>
+        </div>
+
+        <textarea id="input" placeholder="把标题、正文、封面文字、口播字幕一起贴进来。例：三天内必定复合，点赞转运，私信领取完整塔罗结果..."></textarea>
+        <textarea class="custom-area" id="customWords" placeholder="自定义风险词，一行一个。可以放你自己账号被提示过、被举报过的词。"></textarea>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">风险结果</h2>
+          <span class="tag" id="platformLabel">双平台</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="riskLevel" class="risk-low">低</b><span>综合风险</span></div>
+          <div class="stat"><b id="countAll">0</b><span>命中项</span></div>
+          <div class="stat"><b id="countCritical">0</b><span>高危/极高危</span></div>
+          <div class="stat"><b id="wordCount">0</b><span>字数</span></div>
+        </div>
+
+        <div class="chips" id="categoryChips"></div>
+        <div class="results" id="results">
+          <div class="empty">贴入文案后点“检查”。没有命中不等于一定安全，图片、评论区、账号历史也会影响分发。</div>
+        </div>
+
+        <div class="panel-head">
+          <h2 class="panel-title">低风险改写稿</h2>
+        </div>
+        <div class="draft" id="draft">检查后这里会生成更稳的版本。</div>
+      </aside>
+    </section>
+
+    <p class="note">本工具只在当前浏览器本地运行，不上传文案。平台规则和执行尺度会变化，结果仅供发布前预审。</p>
+  </main>
+
+  <script>
+    const rules = [
+      ["100%","绝对承诺","high","绝对化承诺容易被判夸大","改成“可能/有机会/仅供参考”"],
+      ["百分百","绝对承诺","high","绝对化承诺容易被判夸大","改成“有机会”"],
+      ["一定","绝对承诺","medium","确定性太强","改成“可能/倾向于”"],
+      ["必定","绝对承诺","high","确定性预测风险高","改成“有机会/值得关注”"],
+      ["绝对","绝对承诺","high","绝对化表达","改成“相对/通常”"],
+      ["包准","绝对承诺","critical","保证结果风险很高","改成“个人解读，仅供参考”"],
+      ["全网最准","绝对承诺","high","无法验证的最高级","改成“个人观察”"],
+      ["立刻见效","绝对承诺","critical","承诺即时效果","删除效果承诺"],
+      ["改命","玄学服务","critical","容易被视为封建迷信或结果承诺","改成“阶段复盘/调整状态”"],
+      ["逆天改命","玄学服务","critical","强承诺和迷信色彩过重","改成“重新规划状态”"],
+      ["转运","玄学服务","high","转变运势承诺风险高","改成“调整状态/整理节奏”"],
+      ["改运","玄学服务","high","转变运势承诺风险高","改成“调整节奏”"],
+      ["开运","玄学服务","medium","功效化表达","改成“仪式感/状态整理”"],
+      ["消灾","玄学服务","critical","消除灾祸类承诺风险很高","改成“多留意风险”"],
+      ["化太岁","玄学服务","high","仪式服务色彩明显","改成“太岁话题科普”"],
+      ["法事","玄学服务","critical","付费仪式服务高危","删除交易/效果表达"],
+      ["开光","玄学服务","high","物品功效化风险","改成“装饰/仪式感”"],
+      ["灵符","玄学服务","critical","符咒功效或售卖风险","改成“图案灵感”"],
+      ["符咒","玄学服务","critical","符咒功效或售卖风险","改成“图案元素”"],
+      ["护身符","玄学服务","high","保护功效承诺","改成“随身小物/心理提醒”"],
+      ["和合术","关系控制","critical","关系控制类仪式高危","删除"],
+      ["复合术","关系控制","critical","承诺复合/控制他人风险高","改成“关系沟通建议”"],
+      ["挽回术","关系控制","high","关系结果承诺","改成“沟通复盘”"],
+      ["斩桃花","关系控制","critical","控制关系类表达高危","改成“建立边界”"],
+      ["招桃花","关系控制","high","承诺恋爱结果","改成“提升社交状态”"],
+      ["招财","财富承诺","high","财富结果承诺","改成“财务规划提醒”"],
+      ["催财","财富承诺","critical","财富结果承诺强","改成“理财复盘”"],
+      ["暴富","财富承诺","critical","暴富承诺高危","改成“财务状态更稳”"],
+      ["横财","财富承诺","high","意外财富承诺","改成“收入机会”"],
+      ["中大奖","财富承诺","critical","彩票/博彩结果预测","删除"],
+      ["彩票","财富承诺","high","博彩相关敏感","避免预测中奖"],
+      ["财运爆棚","财富承诺","high","夸张财富表达","改成“财务状态更稳”"],
+      ["诅咒","恐吓焦虑","critical","恐吓/诅咒表达容易被举报","删除恐吓表达"],
+      ["下咒","恐吓焦虑","critical","伤害性玄学表达","删除"],
+      ["血光之灾","恐吓焦虑","critical","灾祸预测制造焦虑","改成“注意安全”"],
+      ["大祸临头","恐吓焦虑","critical","恐吓式钩子","改成“近期多留意”"],
+      ["不看会出事","恐吓焦虑","critical","恐吓式互动钩子","改成“感兴趣可以参考”"],
+      ["不看后悔","恐吓焦虑","medium","压力型钩子","改成“可以收藏参考”"],
+      ["小人害你","恐吓焦虑","high","诱发对立和焦虑","改成“人际边界”"],
+      ["冤亲债主","恐吓焦虑","critical","强迷信恐吓表达","删除"],
+      ["婴灵","恐吓焦虑","critical","家庭/健康焦虑高敏词","删除"],
+      ["治愈抑郁","健康功效","critical","心理健康治疗承诺","改成“情绪陪伴，不替代专业帮助”"],
+      ["治疗焦虑","健康功效","critical","心理健康治疗承诺","改成“放松参考，不替代专业帮助”"],
+      ["治疗失眠","健康功效","critical","医疗治疗承诺","改成“睡前放松参考”"],
+      ["疗愈焦虑","健康功效","high","心理健康改善承诺","改成“情绪陪伴”"],
+      ["能量疗愈","健康功效","high","疗愈功效化","改成“放松练习/自我观察”"],
+      ["抑郁症","健康功效","high","涉及诊断/治疗领域","加免责声明，不做疗效承诺"],
+      ["焦虑症","健康功效","high","涉及诊断/治疗领域","加免责声明，不做疗效承诺"],
+      ["加微信","私域引流","critical","站外联系导流","改成“评论区交流”"],
+      ["加我微信","私域引流","critical","站外联系导流","改成“评论区交流”"],
+      ["微信号","私域引流","critical","站外联系方式","删除"],
+      ["VX","私域引流","critical","站外联系方式变体","删除"],
+      ["v信","私域引流","critical","站外联系方式变体","删除"],
+      ["私信下单","私域引流","critical","私下交易信号","使用平台允许路径"],
+      ["私信领取","私域引流","high","私域诱导信号","改成公开说明"],
+      ["进群","私域引流","high","私域导流","删除或改成公开互动"],
+      ["二维码","私域引流","critical","站外导流/支付信号","删除"],
+      ["QQ","私域引流","high","站外联系方式","删除"],
+      ["付费咨询","私域引流","high","付费服务信号","避免结果承诺并走合规路径"],
+      ["一对一咨询","私域引流","high","私下服务信号","避免私下交易"],
+      ["预约占卜","私域引流","critical","付费占卜服务信号","改成“内容主题征集”"],
+      ["塔罗付费","私域引流","critical","付费占卜服务信号","删除或合规说明"],
+      ["评论区打1","诱导互动","medium","机械诱导互动","改成自然提问"],
+      ["接好运","诱导互动","medium","好运型互动诱导","改成普通祝福"],
+      ["转发好运","诱导互动","high","转发换好运","改成普通祝福"],
+      ["关注我转运","诱导互动","high","关注换结果","改成内容价值说明"],
+      ["点赞转运","诱导互动","high","点赞换结果","改成“喜欢可以点赞”"],
+      ["星座渣男","群体刻板","medium","星座群体攻击","改成“某些相处模式”"],
+      ["这个星座都","群体刻板","medium","星座刻板化","改成“部分人可能”"],
+      ["天生坏","群体刻板","high","身份决定论攻击","改成行为描述"],
+      ["guaranteed","absolute_claim","high","guaranteed result claim","use may/might/remove","tiktok"],
+      ["100 percent","absolute_claim","high","guaranteed result claim","use may/might/remove","tiktok"],
+      ["spell","metaphysics_service","critical","spell or ritual service signal","remove service claim","tiktok"],
+      ["ritual","metaphysics_service","high","ritual efficacy signal","frame as entertainment/culture","tiktok"],
+      ["psychic reading","metaphysics_service","high","fortune-telling service signal","frame as entertainment","tiktok"],
+      ["tarot reading","metaphysics_service","medium","divination wording","add entertainment-only framing","tiktok"],
+      ["manifest your ex","relationship_control","critical","relationship-control promise","use self-reflection framing","tiktok"],
+      ["bring your ex back","relationship_control","critical","relationship-control promise","use communication framing","tiktok"],
+      ["instant money","wealth_claim","critical","get-rich-quick signal","remove wealth promise","tiktok"],
+      ["get rich quick","wealth_claim","critical","get-rich-quick signal","remove wealth promise","tiktok"],
+      ["dm me","private_traffic","high","private contact funnel","use platform-compliant interaction","tiktok"],
+      ["link in bio","private_traffic","medium","off-platform funnel signal","check compliance","tiktok"]
+    ];
+
+    const replacements = [
+      ["百分百","有机会"],["100%","有机会"],["必定","可能"],["一定","可能"],["绝对","相对"],["全网最准","个人观察"],["包准","仅供参考"],
+      ["逆天改命","重新规划状态"],["改命","阶段复盘"],["转运","调整状态"],["改运","调整节奏"],["消灾","多留意风险"],["法事","内容主题"],
+      ["开光","仪式感"],["灵符","图案灵感"],["符咒","图案元素"],["复合术","关系沟通建议"],["挽回术","沟通复盘"],["斩桃花","建立边界"],
+      ["招桃花","提升社交状态"],["招财","财务规划提醒"],["催财","理财复盘"],["暴富","财务状态更稳"],["中大奖","获得机会"],
+      ["加微信","在评论区交流"],["私信下单","按平台规则了解"],["私信领取","评论区交流"],["进群","公开交流"],
+      ["转发好运","祝你顺利"],["点赞转运","喜欢可以点赞"],["关注我转运","喜欢这类内容可以关注"],["评论区打1","你怎么看"]
+    ];
+
+    const severityScore = { low: 1, medium: 3, high: 6, critical: 10 };
+    let platform = "both";
+    let latestDraft = "";
+
+    const input = document.getElementById("input");
+    const customWords = document.getElementById("customWords");
+    const results = document.getElementById("results");
+    const draft = document.getElementById("draft");
+    const riskLevel = document.getElementById("riskLevel");
+    const countAll = document.getElementById("countAll");
+    const countCritical = document.getElementById("countCritical");
+    const wordCount = document.getElementById("wordCount");
+    const chips = document.getElementById("categoryChips");
+    const platformLabel = document.getElementById("platformLabel");
+
+    document.querySelectorAll("[data-platform]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        platform = btn.dataset.platform;
+        document.querySelectorAll("[data-platform]").forEach(b => b.classList.toggle("active", b === btn));
+        platformLabel.textContent = platform === "both" ? "双平台" : platform === "xhs" ? "小红书" : "TikTok";
+        scan();
+      });
+    });
+
+    document.getElementById("scanBtn").addEventListener("click", scan);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      input.value = "";
+      customWords.value = "";
+      scan();
+    });
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      input.value = "三天内必定复合！这个塔罗占卜全网最准，点赞转运，私信领取完整结果。最近有小人害你，不看会出事，想预约占卜可以加微信。";
+      scan();
+    });
+    document.getElementById("copyDraftBtn").addEventListener("click", async () => {
+      if (!latestDraft) return;
+      await navigator.clipboard.writeText(latestDraft);
+      document.getElementById("copyDraftBtn").lastChild.textContent = " 已复制";
+      setTimeout(() => document.getElementById("copyDraftBtn").lastChild.textContent = " 复制改写", 1200);
+    });
+    input.addEventListener("input", debounce(scan, 250));
+    customWords.addEventListener("input", debounce(scan, 250));
+
+    function platformAllowed(rulePlatform) {
+      if (!rulePlatform || platform === "both") return true;
+      return rulePlatform === platform;
+    }
+
+    function scan() {
+      const text = input.value || "";
+      const findings = [];
+      const lower = text.toLowerCase();
+      for (const rule of rules) {
+        if (!platformAllowed(rule[5])) continue;
+        const phrase = rule[0];
+        const haystack = /[a-z]/i.test(phrase) ? lower : text;
+        const needle = /[a-z]/i.test(phrase) ? phrase.toLowerCase() : phrase;
+        let index = 0;
+        while (needle && (index = haystack.indexOf(needle, index)) !== -1) {
+          findings.push(makeFinding(rule, text.slice(index, index + phrase.length), index));
+          index += Math.max(needle.length, 1);
+        }
+      }
+      customWords.value.split(/\n+/).map(w => w.trim()).filter(Boolean).forEach(word => {
+        let index = 0;
+        while ((index = text.indexOf(word, index)) !== -1) {
+          findings.push({
+            phrase: word,
+            category: "自定义词",
+            severity: "medium",
+            reason: "命中你自己的风险词库",
+            suggestion: "按账号经验替换或删除",
+            index
+          });
+          index += Math.max(word.length, 1);
+        }
+      });
+
+      findings.sort((a, b) => severityScore[b.severity] - severityScore[a.severity] || a.index - b.index);
+      const deduped = dedupe(findings);
+      render(deduped, text);
+    }
+
+    function makeFinding(rule, matched, index) {
+      return {
+        phrase: matched,
+        category: rule[1],
+        severity: rule[2],
+        reason: rule[3],
+        suggestion: rule[4],
+        index
+      };
+    }
+
+    function dedupe(items) {
+      const seen = new Set();
+      return items.filter(item => {
+        const key = `${item.phrase.toLowerCase()}|${item.category}|${item.index}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function render(findings, text) {
+      const score = findings.reduce((sum, f) => sum + severityScore[f.severity], 0);
+      let overall = "low";
+      if (findings.some(f => f.severity === "critical") || score >= 18) overall = "critical";
+      else if (findings.some(f => f.severity === "high") || score >= 10) overall = "high";
+      else if (score >= 4) overall = "medium";
+
+      const labelMap = { low: "低", medium: "中", high: "高", critical: "极高" };
+      riskLevel.textContent = labelMap[overall];
+      riskLevel.className = `risk-${overall}`;
+      countAll.textContent = findings.length;
+      countCritical.textContent = findings.filter(f => f.severity === "critical" || f.severity === "high").length;
+      wordCount.textContent = text.replace(/\s/g, "").length;
+
+      const categories = [...new Set(findings.map(f => f.category))];
+      chips.innerHTML = categories.length ? categories.map(c => `<span class="chip">${escapeHtml(c)}</span>`).join("") : "";
+
+      if (!text.trim()) {
+        results.innerHTML = '<div class="empty">贴入文案后点“检查”。没有命中不等于一定安全，图片、评论区、账号历史也会影响分发。</div>';
+        latestDraft = "";
+        draft.textContent = "检查后这里会生成更稳的版本。";
+        return;
+      }
+
+      if (!findings.length) {
+        results.innerHTML = '<div class="empty">暂未命中词库。再人工看一遍：有没有承诺结果、恐吓焦虑、私域引流、收费占卜、医疗/发财暗示。</div>';
+      } else {
+        results.innerHTML = findings.map(f => `
+          <article class="finding ${f.severity}">
+            <div class="finding-top">
+              <div>
+                <div class="phrase">${escapeHtml(f.phrase)}</div>
+                <p>${escapeHtml(f.reason)}</p>
+              </div>
+              <span class="tag">${escapeHtml(f.severity)}</span>
+            </div>
+            <p>建议：${escapeHtml(f.suggestion)}</p>
+          </article>
+        `).join("");
+      }
+
+      latestDraft = rewrite(text);
+      draft.textContent = latestDraft;
+    }
+
+    function rewrite(text) {
+      let out = text;
+      for (const [a, b] of replacements) out = out.split(a).join(b);
+      if (out.trim() && !/仅供参考|娱乐参考|个人观察|不替代专业帮助/.test(out)) {
+        out += "\n\n个人观察，仅供娱乐和自我复盘参考，不代表确定结果。";
+      }
+      return out;
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function debounce(fn, wait) {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), wait);
+      };
+    }
+  </script>
+</body>
+</html>
